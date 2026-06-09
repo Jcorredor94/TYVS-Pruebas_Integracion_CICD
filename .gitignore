@@ -1,0 +1,24 @@
+# Bytecode de Python
+__pycache__/
+*.py[cod]
+
+# Entornos virtuales
+.venv/
+venv/
+env/
+
+# Base de datos local generada al ejecutar la app
+*.db
+
+# Artefactos de cobertura
+.coverage
+.coverage.*
+htmlcov/
+
+# Caché de pytest
+.pytest_cache/
+
+# IDE
+.idea/
+.vscode/
+.DS_Store

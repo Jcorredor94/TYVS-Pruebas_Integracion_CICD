@@ -1,0 +1,98 @@
+name: CI/CD - Pruebas de Integracion
+
+# ---------------------------------------------------------------------------
+# Pipeline de Integración Continua (CI) y Despliegue Continuo (CD).
+#
+# RESTRICCIÓN DE INTEGRACIÓN:
+#   El job `build-deploy` declara `needs: pruebas`. Si las pruebas de integración
+#   fallan (o la cobertura cae por debajo del 80%), `pruebas` termina en error y
+#   `build-deploy` NUNCA se ejecuta. Combinado con las reglas de protección de
+#   rama (ver docs/03_pipeline_y_restriccion_merge.md), esto impide hacer merge
+#   a `main` si las pruebas no pasan.
+# ---------------------------------------------------------------------------
+
+on:
+  push:
+    branches: ["main", "master", "develop"]
+  pull_request:
+    branches: ["main", "master"]
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # ====================== CI: PRUEBAS DE INTEGRACIÓN ======================
+  pruebas:
+    name: Pruebas de integracion + cobertura
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.10", "3.11", "3.12"]
+
+    steps:
+      - name: Clonar el repositorio
+        uses: actions/checkout@v4
+
+      - name: Configurar Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Instalar dependencias
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt
+
+      - name: Verificar que pytest-cov esta instalado (diagnostico)
+        # Si por cualquier motivo el plugin de cobertura no quedo instalado,
+        # este paso falla con un mensaje claro en lugar del confuso "exit code 4".
+        run: |
+          python -m pip list | grep -i -E "pytest|cov|flask" || true
+          python -c "import pytest_cov; print('pytest-cov OK', pytest_cov.__version__)"
+
+      - name: Ejecutar pruebas de integracion con cobertura
+        # Se usa 'python -m pytest' (no 'pytest' a secas) para garantizar que se
+        # use el interprete configurado y sus plugins instalados.
+        run: python -m pytest
+
+      - name: Publicar reporte de cobertura (HTML) como artefacto
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cobertura-html-py${{ matrix.python-version }}
+          path: docs/cobertura_html
+          if-no-files-found: ignore
+
+  # ====================== CD: BUILD / DESPLIEGUE ======================
+  build-deploy:
+    name: Build y despliegue (solo si las pruebas pasan)
+    runs-on: ubuntu-latest
+    needs: pruebas              # <-- GATE: depende de que 'pruebas' tenga exito
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+
+    steps:
+      - name: Clonar el repositorio
+        uses: actions/checkout@v4
+
+      - name: Configurar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Instalar dependencias
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt
+
+      - name: Verificar arranque de la aplicacion (smoke test)
+        run: |
+          python run.py &
+          APP_PID=$!
+          sleep 3
+          curl --fail http://127.0.0.1:5000/health
+          kill $APP_PID
+
+      - name: Despliegue (placeholder)
+        run: echo "Pruebas superadas. Aqui iria el despliegue real (Render, Railway, Docker, etc.)."

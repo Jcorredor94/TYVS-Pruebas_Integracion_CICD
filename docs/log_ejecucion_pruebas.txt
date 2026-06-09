@@ -1,0 +1,47 @@
+============================= test session starts ==============================
+platform linux -- Python 3.12.3, pytest-9.0.3, pluggy-1.6.0 -- /usr/bin/python3
+cachedir: .pytest_cache
+rootdir: /home/claude/entrega/TYVS-Pruebas_Integracion_CICD
+configfile: pytest.ini
+testpaths: tests
+plugins: cov-7.1.0
+collecting ... collected 21 items
+
+tests/test_api_integracion.py::TestHealthCheck::test_health_responde_ok PASSED [  4%]
+tests/test_api_integracion.py::TestCrearTarea::test_crear_tarea_valida_responde_201_y_persiste PASSED [  9%]
+tests/test_api_integracion.py::TestCrearTarea::test_crear_tarea_sin_titulo_responde_400 PASSED [ 14%]
+tests/test_api_integracion.py::TestCrearTarea::test_crear_tarea_con_titulo_vacio_responde_400 PASSED [ 19%]
+tests/test_api_integracion.py::TestListarTareas::test_listar_sin_tareas_devuelve_lista_vacia PASSED [ 23%]
+tests/test_api_integracion.py::TestListarTareas::test_listar_devuelve_todas_las_tareas_creadas PASSED [ 28%]
+tests/test_api_integracion.py::TestObtenerTarea::test_obtener_tarea_existente PASSED [ 33%]
+tests/test_api_integracion.py::TestObtenerTarea::test_obtener_tarea_inexistente_responde_404 PASSED [ 38%]
+tests/test_api_integracion.py::TestActualizarTarea::test_actualizar_tarea_cambia_los_datos PASSED [ 42%]
+tests/test_api_integracion.py::TestActualizarTarea::test_actualizar_con_completada_no_booleana_responde_400 PASSED [ 47%]
+tests/test_api_integracion.py::TestActualizarTarea::test_actualizar_tarea_inexistente_responde_404 PASSED [ 52%]
+tests/test_api_integracion.py::TestActualizarTarea::test_actualizar_con_titulo_solo_espacios_responde_400 PASSED [ 57%]
+tests/test_api_integracion.py::TestCompletarTarea::test_completar_marca_la_tarea PASSED [ 61%]
+tests/test_api_integracion.py::TestCompletarTarea::test_completar_tarea_inexistente_responde_404 PASSED [ 66%]
+tests/test_api_integracion.py::TestValidacionesDeBorde::test_crear_con_titulo_demasiado_largo_responde_400 PASSED [ 71%]
+tests/test_api_integracion.py::TestValidacionesDeBorde::test_crear_con_cuerpo_json_no_objeto_responde_400 PASSED [ 76%]
+tests/test_api_integracion.py::TestValidacionesDeBorde::test_actualizar_con_cuerpo_json_no_objeto_responde_400 PASSED [ 80%]
+tests/test_api_integracion.py::TestEliminarTarea::test_eliminar_tarea_existente_responde_204 PASSED [ 85%]
+tests/test_api_integracion.py::TestEliminarTarea::test_eliminar_tarea_inexistente_responde_404 PASSED [ 90%]
+tests/test_flujo_e2e.py::test_flujo_completo_ciclo_de_vida_de_una_tarea PASSED [ 95%]
+tests/test_flujo_e2e.py::test_aislamiento_entre_pruebas_la_bd_inicia_vacia PASSED [100%]
+
+================================ tests coverage ================================
+_______________ coverage: platform linux, python 3.12.3-final-0 ________________
+
+Name                 Stmts   Miss  Cover   Missing
+--------------------------------------------------
+app/__init__.py         15      0   100%
+app/db.py               18      0   100%
+app/repositorio.py      25      0   100%
+app/rutas.py            44      0   100%
+app/servicio.py         46      0   100%
+--------------------------------------------------
+TOTAL                  148      0   100%
+Coverage HTML written to dir docs/cobertura_html
+Coverage XML written to file docs/coverage.xml
+Required test coverage of 80% reached. Total coverage: 100.00%
+============================== 21 passed in 0.65s ==============================
